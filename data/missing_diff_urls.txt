@@ -1,0 +1,213 @@
+缺失diff的bug链接列表
+================================================================================
+
+1. https://github.com/vllm-project/vllm/pull/9285
+   标题: Fixes a typo about 'max_decode_seq_len' which causes crashes with cuda graph.
+   项目: vllm-project/vllm
+   状态: fixed / Merged
+
+2. https://github.com/deepspeedai/DeepSpeed/pull/1598
+   标题: [formatter] force set LF instead of CRLF 
+   项目: deepspeedai/DeepSpeed
+   状态: fixed / Merged
+
+3. https://github.com/NVIDIA/TensorRT-LLM/pull/6834
+   标题: [https://nvbugs/5394685][fix] the bug with spec-decoding + SWA && an accuracy issue related to 2CTA MLA
+   项目: NVIDIA/TensorRT-LLM
+   状态: fixed / Merged
+
+4. https://github.com/NVIDIA/TensorRT-LLM/pull/4155
+   标题: Feat: support exporting softmax statistics and update the kernel-selection heuristic
+   项目: NVIDIA/TensorRT-LLM
+   状态: fixed / Merged
+
+5. https://github.com/NVIDIA/TensorRT-LLM/pull/3863
+   标题: fix: Fix FMHA-based MLA in the generation phase and add MLA unit test
+   项目: NVIDIA/TensorRT-LLM
+   状态: fixed / Merged
+
+6. https://github.com/NVIDIA/TensorRT-LLM/pull/3008
+   标题: fix: [MLA] fix the bug with fp8 MLA kernels on Blackwell.
+   项目: NVIDIA/TensorRT-LLM
+   状态: fixed / Merged
+
+7. https://github.com/NVIDIA/TensorRT-LLM/pull/2873
+   标题: Update TensorRT-LLM
+   项目: NVIDIA/TensorRT-LLM
+   状态: fixed / Merged
+
+8. https://github.com/NVIDIA/TensorRT-LLM/pull/2849
+   标题: Update TensorRT-LLM
+   项目: NVIDIA/TensorRT-LLM
+   状态: fixed / Merged
+
+9. https://github.com/NVIDIA/TensorRT-LLM/pull/2820
+   标题: Update TensorRT-LLM
+   项目: NVIDIA/TensorRT-LLM
+   状态: fixed / Merged
+
+10. https://github.com/NVIDIA/TensorRT-LLM/pull/2792
+   标题: Update TensorRT-LLM
+   项目: NVIDIA/TensorRT-LLM
+   状态: fixed / Merged
+
+11. https://github.com/NVIDIA/TensorRT-LLM/pull/2755
+   标题: Update TensorRT-LLM
+   项目: NVIDIA/TensorRT-LLM
+   状态: fixed / Merged
+
+12. https://github.com/NVIDIA/TensorRT-LLM/pull/2725
+   标题: TensorRT-LLM v0.17 Release
+   项目: NVIDIA/TensorRT-LLM
+   状态: fixed / Merged
+
+13. https://github.com/NVIDIA/TensorRT-LLM/pull/2611
+   标题: TensorRT-LLM v0.16 Release
+   项目: NVIDIA/TensorRT-LLM
+   状态: fixed / Merged
+
+14. https://github.com/NVIDIA/TensorRT-LLM/pull/2562
+   标题: Update TensorRT-LLM
+   项目: NVIDIA/TensorRT-LLM
+   状态: fixed / Merged
+
+15. https://github.com/NVIDIA/TensorRT-LLM/pull/2529
+   标题: TensorRT-LLM Release 0.15.0
+   项目: NVIDIA/TensorRT-LLM
+   状态: fixed / Merged
+
+16. https://github.com/NVIDIA/TensorRT-LLM/pull/2502
+   标题: Update TensorRT-LLM
+   项目: NVIDIA/TensorRT-LLM
+   状态: fixed / Merged
+
+17. https://github.com/NVIDIA/TensorRT-LLM/pull/2436
+   标题: Update TensorRT-LLM
+   项目: NVIDIA/TensorRT-LLM
+   状态: fixed / Merged
+
+18. https://github.com/NVIDIA/TensorRT-LLM/pull/2413
+   标题: Update TensorRT-LLM
+   项目: NVIDIA/TensorRT-LLM
+   状态: fixed / Merged
+
+19. https://github.com/NVIDIA/TensorRT-LLM/pull/2401
+   标题: Update TensorRT-LLM v0.14.0
+   项目: NVIDIA/TensorRT-LLM
+   状态: fixed / Merged
+
+20. https://github.com/NVIDIA/TensorRT-LLM/pull/2269
+   标题: TensorRT-LLM v0.13 Update
+   项目: NVIDIA/TensorRT-LLM
+   状态: fixed / Merged
+
+21. https://github.com/NVIDIA/TensorRT-LLM/pull/2164
+   标题: TensorRT-LLM v0.12 Update
+   项目: NVIDIA/TensorRT-LLM
+   状态: fixed / Merged
+
+22. https://github.com/NVIDIA/TensorRT-LLM/pull/2110
+   标题: Update TensorRT-LLM
+   项目: NVIDIA/TensorRT-LLM
+   状态: fixed / Merged
+
+23. https://github.com/NVIDIA/TensorRT-LLM/pull/2094
+   标题: Update TensorRT-LLM
+   项目: NVIDIA/TensorRT-LLM
+   状态: fixed / Merged
+
+24. https://github.com/NVIDIA/TensorRT-LLM/pull/2008
+   标题: Update TensorRT-LLM
+   项目: NVIDIA/TensorRT-LLM
+   状态: fixed / Merged
+
+25. https://github.com/NVIDIA/TensorRT-LLM/pull/1793
+   标题: Update TensorRT-LLM
+   项目: NVIDIA/TensorRT-LLM
+   状态: fixed / Merged
+
+26. https://github.com/NVIDIA/TensorRT-LLM/pull/1763
+   标题: Update TensorRT-LLM
+   项目: NVIDIA/TensorRT-LLM
+   状态: fixed / Merged
+
+27. https://github.com/NVIDIA/TensorRT-LLM/pull/1734
+   标题: TensorRT-LLM v0.10 update
+   项目: NVIDIA/TensorRT-LLM
+   状态: fixed / Merged
+
+28. https://github.com/NVIDIA/TensorRT-LLM/pull/1725
+   标题: Update TensorRT-LLM
+   项目: NVIDIA/TensorRT-LLM
+   状态: fixed / Merged
+
+29. https://github.com/NVIDIA/TensorRT-LLM/pull/1688
+   标题: Update TensorRT-LLM
+   项目: NVIDIA/TensorRT-LLM
+   状态: fixed / Merged
+
+30. https://github.com/NVIDIA/TensorRT-LLM/pull/1598
+   标题: Update TensorRT-LLM
+   项目: NVIDIA/TensorRT-LLM
+   状态: fixed / Merged
+
+31. https://github.com/NVIDIA/TensorRT-LLM/pull/1492
+   标题: Update TensorRT-LLM
+   项目: NVIDIA/TensorRT-LLM
+   状态: fixed / Merged
+
+32. https://github.com/NVIDIA/TensorRT-LLM/pull/1455
+   标题: Update TensorRT-LLM
+   项目: NVIDIA/TensorRT-LLM
+   状态: fixed / Merged
+
+33. https://github.com/NVIDIA/TensorRT-LLM/pull/1358
+   标题: Update TensorRT-LLM
+   项目: NVIDIA/TensorRT-LLM
+   状态: fixed / Merged
+
+34. https://github.com/NVIDIA/TensorRT-LLM/pull/1315
+   标题: Update TensorRT-LLM
+   项目: NVIDIA/TensorRT-LLM
+   状态: fixed / Merged
+
+35. https://github.com/NVIDIA/TensorRT-LLM/pull/1274
+   标题: Update TensorRT-LLM
+   项目: NVIDIA/TensorRT-LLM
+   状态: fixed / Merged
+
+36. https://github.com/NVIDIA/TensorRT-LLM/pull/1055
+   标题: Update TensorRT-LLM
+   项目: NVIDIA/TensorRT-LLM
+   状态: fixed / Merged
+
+37. https://github.com/NVIDIA/TensorRT-LLM/pull/1019
+   标题: Update TensorRT-LLM
+   项目: NVIDIA/TensorRT-LLM
+   状态: fixed / Merged
+
+38. https://github.com/NVIDIA/TensorRT-LLM/pull/941
+   标题: Update TensorRT-LLM
+   项目: NVIDIA/TensorRT-LLM
+   状态: fixed / Merged
+
+39. https://github.com/NVIDIA/TensorRT-LLM/pull/846
+   标题: Update TensorRT-LLM
+   项目: NVIDIA/TensorRT-LLM
+   状态: fixed / Merged
+
+40. https://github.com/NVIDIA/TensorRT-LLM/pull/787
+   标题: Update TensorRT-LLM
+   项目: NVIDIA/TensorRT-LLM
+   状态: fixed / Merged
+
+41. https://github.com/NVIDIA/TensorRT-LLM/pull/422
+   标题: Update TensorRT-LLM
+   项目: NVIDIA/TensorRT-LLM
+   状态: fixed / Merged
+
+42. https://github.com/huggingface/text-generation-inference/pull/761
+   标题: Automatically map deduplicated safetensors weights to their original values (#501)
+   项目: huggingface/text-generation-inference
+   状态: fixed / Merged
+
