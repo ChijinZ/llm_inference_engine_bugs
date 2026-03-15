@@ -9,12 +9,16 @@ For Chinese language support:
 """
 
 import json
-import matplotlib.pyplot as plt
-import numpy as np
+import argparse
+import importlib
 from collections import defaultdict
 import re
 from pathlib import Path
-import matplotlib.colors as mc
+
+
+def _get_plt():
+    """Lazy import matplotlib to avoid hard dependency at import time."""
+    return importlib.import_module("matplotlib.pyplot")
 
 # Static color configuration for symptoms (medium-toned, distinguishable palette)
 SYMPTOM_COLORS = {
@@ -105,7 +109,7 @@ def normalize_symptom(symptom):
         return "Other"
 
 
-def load_and_process_data(file_path):
+def load_and_process_data(file_path, target_project=None):
     """Load data and process it by project and symptom."""
     with open(file_path, 'r', encoding='utf-8') as f:
         data = json.load(f)
@@ -124,14 +128,89 @@ def load_and_process_data(file_path):
     
     for url, bug_data in bug_related_data.items():
         project_name = extract_project_name(url)
+        if target_project and project_name != target_project:
+            continue
         symptom = normalize_symptom(bug_data.get("symptom", ""))
         project_symptom_stats[project_name][symptom] += 1
 
     return project_symptom_stats
 
 
+def create_single_project_symptom_plot(project_symptom_stats, project_name, output_path="symptom_distribution_tgi.png"):
+    """Create one pie chart for a single project (e.g., TGI) using the same visual style."""
+    plt = _get_plt()
+    if project_name not in project_symptom_stats:
+        raise ValueError(f"Project '{project_name}' not found in processed data")
+
+    project_data = project_symptom_stats[project_name]
+    total_bugs = sum(project_data.values())
+    if total_bugs == 0:
+        raise ValueError(f"Project '{project_name}' has zero valid bugs after filtering")
+
+    # Sort symptoms by count for this project (descending)
+    sorted_symptoms = sorted(project_data.items(), key=lambda x: x[1], reverse=True)
+    labels = [symptom for symptom, count in sorted_symptoms if count > 0]
+    sizes = [count for _, count in sorted_symptoms if count > 0]
+    colors = [SYMPTOM_COLORS.get(symptom, "#BDC3C7") for symptom in labels]
+
+    if LANGUAGE == "zh":
+        plt.rcParams.update({
+            'font.family': 'sans-serif',
+            'font.sans-serif': ['Noto Sans CJK JP'],
+            'font.size': 11,
+            'axes.unicode_minus': False
+        })
+    else:
+        plt.rcParams.update({
+            'font.family': 'serif',
+            'font.serif': ['Times New Roman', 'DejaVu Serif', 'serif'],
+            'font.size': 11
+        })
+
+    fig, ax = plt.subplots(figsize=(8, 8))
+
+    ax.pie(
+        sizes,
+        labels=None,
+        colors=colors,
+        autopct=lambda pct: f'{pct:.1f}%' if pct > 3 else '',
+        startangle=90,
+        textprops={'fontsize': 11, 'weight': 'bold'},
+        wedgeprops=dict(width=1.0, edgecolor='white', linewidth=1.0),
+        pctdistance=0.7
+    )
+
+    ax.set_title(f'{project_name}\n(n={total_bugs})', fontsize=22, fontweight='bold', pad=16)
+    ax.set_aspect('equal')
+    ax.axis('off')
+
+    fig.legend(
+        labels,
+        loc='lower center',
+        ncol=2,
+        bbox_to_anchor=(0.5, 0.01),
+        fontsize=12,
+        title=LABELS[LANGUAGE]["symptom"],
+        title_fontsize=14,
+        frameon=True,
+        fancybox=False,
+        shadow=False,
+        framealpha=0.9,
+        edgecolor='black',
+        facecolor='white',
+        columnspacing=1.2,
+        handletextpad=0.6
+    )
+
+    plt.tight_layout()
+    plt.subplots_adjust(bottom=0.25)
+    plt.savefig(output_path, dpi=300, bbox_inches='tight', pad_inches=0.05)
+    print(f"Plot saved as {output_path}")
+
+
 def create_symptom_distribution_plot(project_symptom_stats, output_path="symptom_distribution_by_project.png"):
     """Create pie charts showing symptom distribution for each project in a 3x2 subplot layout."""
+    plt = _get_plt()
     # Define the fixed order of projects
     project_order = [
         "llama.cpp", "vllm", "DeepSpeed", "mlc-llm", "TensorRT-LLM", "TGI"
@@ -303,21 +382,39 @@ def print_summary_stats(project_symptom_stats):
 
 
 def main():
-    # Define file paths
-    data_file = Path("../data/final_bug_results_with_root_cause_completed_symptom.json")
-    output_file = "symptom_distribution_by_project.png"
+    parser = argparse.ArgumentParser(description="Generate symptom distribution plot")
+    parser.add_argument(
+        "--input-file",
+        default="../data/final_bug_results_with_root_cause_completed_symptom.json",
+        help="Path to symptom-labeled bug dataset JSON"
+    )
+    parser.add_argument(
+        "--project",
+        default="TGI",
+        help="Project name to plot (default: TGI)"
+    )
+    parser.add_argument(
+        "--output-file",
+        default="symptom_distribution_tgi.png",
+        help="Output image path"
+    )
+    args = parser.parse_args()
+
+    data_file = Path(args.input_file)
+    target_project = args.project
+    output_file = args.output_file
 
     print("Loading and processing bug data...")
 
-    # Load and process data
-    project_symptom_stats = load_and_process_data(data_file)
+    # Load and process data for a single project only
+    project_symptom_stats = load_and_process_data(data_file, target_project=target_project)
 
     # Print summary statistics
     print_summary_stats(project_symptom_stats)
 
-    # Create the plot
-    print(f"\nCreating symptom distribution plot...")
-    create_symptom_distribution_plot(project_symptom_stats, output_file)
+    # Create the plot for only one project
+    print(f"\nCreating symptom distribution plot for {target_project}...")
+    create_single_project_symptom_plot(project_symptom_stats, target_project, output_file)
 
     print(f"\nAnalysis complete! Plot saved as {output_file}")
 

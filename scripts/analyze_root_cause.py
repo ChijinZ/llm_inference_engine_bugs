@@ -26,6 +26,13 @@ Output:
 import json
 import logging
 import os
+
+# Load .env file if present (for OPENAI_API_KEY, etc.)
+try:
+    from dotenv import load_dotenv
+    load_dotenv()
+except ImportError:
+    pass
 import time
 import pickle
 from typing import List, Dict, Any, Optional
