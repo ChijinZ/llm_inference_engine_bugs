@@ -5,13 +5,13 @@ Script to classify bug symptoms using OpenAI GPT analysis
 This script:
 1. Reads final_bug_results_with_root_cause_completed.json
 2. Filters bugs with status="fixed" and pr_status="Merged"
-3. Supports project-level filtering (default: TGI)
+3. Supports project-level filtering (default: exclude TGI)
 4. Uses OpenAI GPT-5-nano to classify each bug into predefined symptom categories
-5. Saves a project-specific dataset and symptom distribution figure
+5. Merges newly classified data into existing TGI dataset and saves merged results
 
 Usage:
     python classifier_old_backup.py
-    python classifier_old_backup.py --project TGI
+    python classifier_old_backup.py --exclude-project TGI
     python classifier_old_backup.py --clear-cache
 
 Requirements:
@@ -19,8 +19,8 @@ Requirements:
     - .env file with OPENAI_API_KEY (optional)
 
 Output:
-    - data/final_bug_results_with_root_cause_completed_symptom_tgi.json
-    - plot/symptom_distribution_tgi.png
+    - data/final_bug_results_with_root_cause_completed_symptom_tgi.json (merged)
+    - plot/symptom_distribution_non_tgi.png
     - data/classifier_classification.log
 """
 
@@ -214,18 +214,30 @@ class SymptomClassifier:
     def filter_bugs_by_project(
             self,
             bugs: List[tuple],
-            project_filter: Optional[str]) -> List[tuple]:
-        """Filter bugs by target project name (e.g., TGI)."""
-        if not project_filter:
-            return bugs
+            include_project: Optional[str],
+            exclude_project: Optional[str]) -> List[tuple]:
+        """Filter bugs by include/exclude project rules."""
+        filtered = bugs
 
-        target = project_filter.strip().lower()
-        filtered = [
-            (url, bug_info) for url, bug_info in bugs
-            if self.extract_project_name(url).lower() == target
-        ]
-        logger.info(
-            f"Project filter '{project_filter}': {len(filtered)}/{len(bugs)} bugs kept")
+        if include_project:
+            target = include_project.strip().lower()
+            filtered = [
+                (url, bug_info) for url, bug_info in filtered
+                if self.extract_project_name(url).lower() == target
+            ]
+            logger.info(
+                f"Project include '{include_project}': {len(filtered)}/{len(bugs)} bugs kept")
+
+        if exclude_project:
+            excluded = exclude_project.strip().lower()
+            before = len(filtered)
+            filtered = [
+                (url, bug_info) for url, bug_info in filtered
+                if self.extract_project_name(url).lower() != excluded
+            ]
+            logger.info(
+                f"Project exclude '{exclude_project}': {len(filtered)}/{before} bugs kept")
+
         return filtered
 
     @staticmethod
@@ -357,7 +369,9 @@ class SymptomClassifier:
             input_file: str,
             output_file: str,
             max_bugs: Optional[int] = None,
-            project_filter: Optional[str] = None,
+            include_project: Optional[str] = None,
+            exclude_project: Optional[str] = None,
+            merge_into_file: Optional[str] = None,
             plot_output_file: Optional[str] = None):
         """
         Run the complete symptom classification.
@@ -385,7 +399,8 @@ class SymptomClassifier:
         fixed_merged_bugs = self.filter_fixed_merged_bugs(bug_data)
         fixed_merged_bugs = self.filter_bugs_by_project(
             fixed_merged_bugs,
-            project_filter
+            include_project,
+            exclude_project
         )
 
         # Skip already processed
@@ -432,20 +447,40 @@ class SymptomClassifier:
         output_urls = {url for url, _ in fixed_merged_bugs}
         output_data = {url: result_data[url] for url in output_urls if url in result_data}
 
+        # Optionally merge newly classified data into an existing dataset (e.g., TGI dataset)
+        final_output_data = output_data
+        if merge_into_file:
+            base_data = {}
+            if os.path.exists(merge_into_file):
+                with open(merge_into_file, 'r', encoding='utf-8') as f:
+                    base_data = json.load(f)
+                logger.info(
+                    f"Loaded merge base from {merge_into_file} ({len(base_data)} records)")
+            else:
+                logger.warning(
+                    f"Merge base file not found: {merge_into_file}; using only current classification output")
+
+            base_data.update(output_data)
+            final_output_data = base_data
+            logger.info(
+                f"Merged output size: {len(final_output_data)} records")
+
         logger.info(f"Saving results to {output_file}")
         with open(output_file, 'w', encoding='utf-8') as f:
-            json.dump(output_data, f, indent=2, ensure_ascii=False)
+            json.dump(final_output_data, f, indent=2, ensure_ascii=False)
 
         logger.info(f"Classification complete! {classified_count} classified, {failed_count} failed")
         logger.info(f"Results saved to {output_file}")
 
-        skip_plot_values = {"", "none", "null", "skip", "false"}
-        if plot_output_file and plot_output_file.strip().lower() not in skip_plot_values:
-            self.create_symptom_distribution_plot(
-                bug_data=output_data,
-                output_path=plot_output_file,
-                project_name=project_filter or "All"
-            )
+        # Plotting is intentionally disabled for this phase.
+        # Keep plotting code in the repository, but do not execute it here.
+        # skip_plot_values = {"", "none", "null", "skip", "false"}
+        # if plot_output_file and plot_output_file.strip().lower() not in skip_plot_values:
+        #     self.create_symptom_distribution_plot(
+        #         bug_data=final_output_data,
+        #         output_path=plot_output_file,
+        #         project_name=include_project or f"All except {exclude_project}" if exclude_project else "All"
+        #     )
 
         self.clear_cache()
         logger.info("Cache cleared after completion")
@@ -456,8 +491,11 @@ def main():
     parser = argparse.ArgumentParser(description='Classify bug symptoms and export dataset')
     parser.add_argument('--input-file', default='data/final_bug_results_with_root_cause_completed.json')
     parser.add_argument('--output-file', default='data/final_bug_results_with_root_cause_completed_symptom_tgi.json')
-    parser.add_argument('--project', default='TGI', help='Target project to classify, e.g. TGI')
-    parser.add_argument('--plot-output', default='plot/symptom_distribution_tgi.png')
+    parser.add_argument('--project', default=None, help='Only classify this project, e.g. TGI')
+    parser.add_argument('--exclude-project', default='TGI', help='Exclude this project from classification')
+    parser.add_argument('--merge-into-file', default='data/final_bug_results_with_root_cause_completed_symptom_tgi.json',
+                        help='Existing dataset to merge classified results into')
+    parser.add_argument('--plot-output', default='plot/symptom_distribution_non_tgi.png')
     parser.add_argument('--max-bugs', type=int, default=None)
     parser.add_argument('--clear-cache', action='store_true')
     args = parser.parse_args()
@@ -477,7 +515,9 @@ def main():
         input_file=args.input_file,
         output_file=args.output_file,
         max_bugs=args.max_bugs,
-        project_filter=args.project,
+        include_project=args.project,
+        exclude_project=args.exclude_project,
+        merge_into_file=args.merge_into_file,
         plot_output_file=args.plot_output
     )
 

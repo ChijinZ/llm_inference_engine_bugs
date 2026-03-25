@@ -367,7 +367,7 @@ def main():
         print("  python classifier.py --help          # Show this help")
         print()
         print("Input:  data/final_bug_results_with_root_cause_completed.json")
-        print("Output: data/final_bug_results_with_root_cause_completed_symptom_new_gpt.json")
+        print("Output: data/final_bug_results_with_root_cause_completed_symptom.json")
         return 0
 
     if not os.getenv('OPENAI_API_KEY'):
@@ -377,7 +377,7 @@ def main():
     classifier = SymptomClassifier()
 
     input_file = 'data/final_bug_results_with_root_cause_completed.json'
-    output_file = 'data/final_bug_results_with_root_cause_completed_symptom_new_gpt.json'
+    output_file = 'data/final_bug_results_with_root_cause_completed_symptom.json'
 
     classifier.run_analysis(input_file, output_file)
 
