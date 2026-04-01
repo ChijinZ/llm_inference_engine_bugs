@@ -52,6 +52,29 @@ LABELS = {
 }
 
 
+def should_exclude_symptom(symptom):
+    """Return True if this symptom should be excluded from plotting stats."""
+    if not symptom:
+        return False
+
+    excluded_exact = {
+        "Feature Request",
+        "Feature Reques",
+        "Insufficient Information",
+        "Maintenance&Infrastructure",
+        "Maintenance&Infrastructure [docs]",
+    }
+
+    if symptom in excluded_exact:
+        return True
+
+    # Defensive fallback in case future labels add suffix variants.
+    if symptom.startswith("Maintenance&Infrastructure"):
+        return True
+
+    return False
+
+
 def extract_project_name(url):
     """Extract simplified project name from GitHub URL."""
     # Extract org/repo from URL like https://github.com/ggml-org/llama.cpp/pull/15304
@@ -114,13 +137,13 @@ def load_and_process_data(file_path, target_project=None):
     with open(file_path, 'r', encoding='utf-8') as f:
         data = json.load(f)
 
-    # Filter out bugs where is_bug_related is False and exclude Feature Request
+    # Filter out bugs where is_bug_related is False and exclude non-bug symptom labels.
     bug_related_data = {
         k: v
         for k, v in data.items() if v.get("is_bug_related") == True
         and v.get("status") == "fixed"
         and v.get("pr_status") == "Merged"
-        and v.get("symptom") != "Feature Request"
+        and not should_exclude_symptom(v.get("symptom"))
     }
 
     # Group by project and symptom
