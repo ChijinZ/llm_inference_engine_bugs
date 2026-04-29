@@ -21,6 +21,7 @@ Weighting:
 
 from __future__ import annotations
 
+import argparse
 import json
 import math
 from collections import Counter, defaultdict
@@ -178,7 +179,20 @@ def chi2_and_cramers_v(table: List[List[float]]) -> Tuple[float, float]:
 
 
 def main() -> int:
-    in_path = ROOT / "data" / "final_bug_results_with_root_cause_completed_symptom.json"
+    parser = argparse.ArgumentParser(description="Analyze root-cause vs symptom by project")
+    parser.add_argument(
+        "--input-file",
+        default=str(ROOT / "data" / "final_bug_results_with_root_cause_completed_symptom.json"),
+        help="Path to symptom-labeled bug dataset JSON",
+    )
+    parser.add_argument(
+        "--output-file",
+        default=str(ROOT / "reports" / "root_cause_symptom_by_project.md"),
+        help="Path to output markdown report",
+    )
+    args = parser.parse_args()
+
+    in_path = Path(args.input_file)
     data: Dict[str, Any] = read_json(in_path)
 
     # project -> layer weight
@@ -219,7 +233,8 @@ def main() -> int:
             proj_layer_by_symptom[proj][symptom][layer] += w_each
 
     ensure_dir(ROOT / "reports")
-    out_path = ROOT / "reports" / "root_cause_symptom_by_project.md"
+    out_path = Path(args.output_file)
+    ensure_dir(out_path.parent)
     now = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
 
     report: List[str] = []

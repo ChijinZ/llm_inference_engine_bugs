@@ -5,6 +5,7 @@
 """
 
 import json
+import argparse
 import re
 from pathlib import Path
 from collections import defaultdict, Counter
@@ -115,7 +116,10 @@ def load_and_merge_data(bug_file, timestamp_file):
     with open(bug_file, 'r', encoding='utf-8') as f:
         bug_data = json.load(f)
     
-    bugs = bug_data.get('bugs', {})
+    if isinstance(bug_data, dict) and 'bugs' in bug_data and isinstance(bug_data.get('bugs'), dict):
+        bugs = bug_data.get('bugs', {})
+    else:
+        bugs = bug_data
     print(f"加载了 {len(bugs):,} 个bug记录")
     
     # Load timestamp data
@@ -361,11 +365,35 @@ def print_trend_statistics(trends_data, project_name=None):
 
 def main():
     """Main function."""
+    parser = argparse.ArgumentParser(description="Analyze symptom trends over time")
+    parser.add_argument(
+        "--input-file",
+        default="data/filtered_bugs_chart_criteria.json",
+        help="Path to bug dataset JSON"
+    )
+    parser.add_argument(
+        "--timestamp-file",
+        default="data/analysis_cache_with_timestamp.json",
+        help="Path to timestamp cache JSON"
+    )
+    parser.add_argument(
+        "--output-dir",
+        default="plot",
+        help="Output directory for generated plots"
+    )
+    parser.add_argument(
+        "--output-prefix",
+        default="",
+        help="Optional prefix added before each output filename"
+    )
+    args = parser.parse_args()
+
     # File paths
-    bug_file = Path("data/filtered_bugs_chart_criteria.json")
-    timestamp_file = Path("data/analysis_cache_with_timestamp.json")
-    output_dir = Path("plot")
+    bug_file = Path(args.input_file)
+    timestamp_file = Path(args.timestamp_file)
+    output_dir = Path(args.output_dir)
     output_dir.mkdir(exist_ok=True)
+    prefix = args.output_prefix
     
     # Load and merge data
     data = load_and_merge_data(bug_file, timestamp_file)
@@ -385,10 +413,10 @@ def main():
     # Create overall visualizations
     print("\n正在生成整体趋势图表...")
     create_trend_plot(trends_monthly_all, 
-                     output_dir / "symptom_trends_individual.png", 
+                output_dir / f"{prefix}symptom_trends_individual.png", 
                      period='month', title_suffix=' (All Projects)')
     create_stacked_area_plot(trends_monthly_all, 
-                            output_dir / "symptom_trends_stacked.png", 
+                    output_dir / f"{prefix}symptom_trends_stacked.png", 
                             period='month', title_suffix=' (All Projects)', 
                             total_bugs=len(data))
     
@@ -396,7 +424,7 @@ def main():
     print("\n正在分析整体季度趋势...")
     trends_quarterly_all = analyze_trends_by_time_period(data, period='quarter')
     create_stacked_area_plot(trends_quarterly_all, 
-                            output_dir / "symptom_trends_quarterly.png", 
+                            output_dir / f"{prefix}symptom_trends_quarterly.png", 
                             period='quarter', title_suffix=' (All Projects)',
                             total_bugs=len(data))
     
@@ -429,13 +457,13 @@ def main():
         
         # Individual symptom trends
         create_trend_plot(trends_monthly, 
-                         output_dir / f"symptom_trends_individual_{project_safe_name}.png", 
+                         output_dir / f"{prefix}symptom_trends_individual_{project_safe_name}.png", 
                          period='month', 
                          title_suffix=f' - {project}')
         
         # Stacked area chart
         create_stacked_area_plot(trends_monthly, 
-                                output_dir / f"symptom_trends_stacked_{project_safe_name}.png", 
+                                output_dir / f"{prefix}symptom_trends_stacked_{project_safe_name}.png", 
                                 period='month', 
                                 title_suffix=f' - {project}',
                                 total_bugs=project_count)
@@ -443,7 +471,7 @@ def main():
         # Quarterly trends
         trends_quarterly = analyze_trends_by_time_period(project_data, period='quarter', project_filter=project)
         create_stacked_area_plot(trends_quarterly, 
-                                output_dir / f"symptom_trends_quarterly_{project_safe_name}.png", 
+                                output_dir / f"{prefix}symptom_trends_quarterly_{project_safe_name}.png", 
                                 period='quarter', 
                                 title_suffix=f' - {project}',
                                 total_bugs=project_count)

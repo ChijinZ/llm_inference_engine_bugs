@@ -225,6 +225,26 @@ def analyze_code_features(input_file: str):
         stats['size_stats']['changed_files'].append(features['total_changed_files'])
         stats['size_stats']['hunks'].append(features['hunks'])
         
+        # 将布尔特征映射为模式名称列表，用于后续频率与共现统计
+        patterns = []
+        feature_to_pattern = {
+            'has_error_handling': 'error_handling',
+            'has_null_check': 'null_check',
+            'has_boundary_check': 'boundary_check',
+            'has_type_cast': 'type_cast',
+            'has_assert': 'assert',
+            'has_logging': 'logging',
+            'has_comment': 'comment',
+            'has_condition_fix': 'condition_fix',
+            'has_loop_fix': 'loop_fix',
+            'has_memory_management': 'memory_management',
+            'has_api_change': 'api_change',
+        }
+        for feature_key, pattern_name in feature_to_pattern.items():
+            if features.get(feature_key):
+                patterns.append(pattern_name)
+                stats['pattern_frequency'][pattern_name] += 1
+
        
         # 模式共现
         for i, p1 in enumerate(patterns):

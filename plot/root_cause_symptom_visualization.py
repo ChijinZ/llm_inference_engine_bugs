@@ -5,6 +5,7 @@
 """
 
 import json
+import argparse
 import matplotlib
 matplotlib.use('Agg')
 import matplotlib.pyplot as plt
@@ -680,12 +681,31 @@ def create_top_associations_plot(layer_weight, layer_by_symptom, output_file: st
 
 def main():
     """主函数"""
+    parser = argparse.ArgumentParser(description="Generate root-cause symptom visualizations")
+    parser.add_argument(
+        "--input-file",
+        default='data/final_bug_results_with_root_cause_completed_symptom.json',
+        help='Path to symptom-labeled bug dataset JSON'
+    )
+    parser.add_argument(
+        "--output-dir",
+        default='plot',
+        help='Output directory for generated plots'
+    )
+    parser.add_argument(
+        "--output-prefix",
+        default='',
+        help='Optional prefix added before each output filename (for dataset variants)'
+    )
+    args = parser.parse_args()
+
     setup_chinese_font()
     
     # 文件路径
-    input_file = Path('data/final_bug_results_with_root_cause_completed_symptom.json')
-    output_dir = Path('plot')
+    input_file = Path(args.input_file)
+    output_dir = Path(args.output_dir)
     output_dir.mkdir(exist_ok=True)
+    prefix = args.output_prefix
     
     if not input_file.exists():
         print(f"错误: 找不到输入文件 {input_file}")
@@ -698,31 +718,31 @@ def main():
     print("\n正在生成可视化图表...")
     
     # 1. 根因层次分布图
-    create_layer_distribution_plot(layer_weight, str(output_dir / 'root_cause_layer_distribution.png'))
+    create_layer_distribution_plot(layer_weight, str(output_dir / f'{prefix}root_cause_layer_distribution.png'))
     
     # 2. 根因层次与症状热力图（绝对数量）
     create_layer_symptom_heatmap(layer_weight, layer_by_symptom, 
-                                str(output_dir / 'root_cause_symptom_heatmap.png'))
+                                str(output_dir / f'{prefix}root_cause_symptom_heatmap.png'))
     
     # 2b. 根因层次与症状热力图（百分比形式）
     create_layer_symptom_heatmap_percentage(layer_weight, layer_by_symptom, 
-                                           str(output_dir / 'root_cause_symptom_heatmap_percentage.png'))
+                                           str(output_dir / f'{prefix}root_cause_symptom_heatmap_percentage.png'))
     
     # 3. Lift值热力图（关联强度）- 只显示lift>=1的版本
     create_lift_heatmap(layer_weight, layer_by_symptom, 
-                       str(output_dir / 'root_cause_symptom_lift_heatmap.png'))
+                       str(output_dir / f'{prefix}root_cause_symptom_lift_heatmap.png'))
     
     # 3b. Lift值热力图（显示所有lift值）
     create_lift_heatmap_all(layer_weight, layer_by_symptom, 
-                           str(output_dir / 'root_cause_symptom_lift_heatmap_all.png'))
+                           str(output_dir / f'{prefix}root_cause_symptom_lift_heatmap_all.png'))
     
     # 3c. Lift值热力图（颜色范围限制在1-2）
     create_lift_heatmap_range_1_2(layer_weight, layer_by_symptom, 
-                                  str(output_dir / 'root_cause_symptom_lift_heatmap_range_1_2.png'))
+                                  str(output_dir / f'{prefix}root_cause_symptom_lift_heatmap_range_1_2.png'))
     
     # 4. 最强关联条形图
     create_top_associations_plot(layer_weight, layer_by_symptom,
-                                str(output_dir / 'root_cause_symptom_top_associations.png'))
+                                str(output_dir / f'{prefix}root_cause_symptom_top_associations.png'))
     
     print("\n所有可视化图表生成完成！")
 

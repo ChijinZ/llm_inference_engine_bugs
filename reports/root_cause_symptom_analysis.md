@@ -1,6 +1,6 @@
 # 缺陷根因分布规律及其与外显表现的联系（基于实验数据）
 
-- 生成时间：2025-12-16 20:08:44
+- 生成时间：2026-04-01 14:17:14
 - 输入：`data/final_bug_results_with_root_cause_completed_symptom.json`
 
 ## 分析口径与动机
@@ -12,29 +12,29 @@
 
 ## 1) 根因位置（层次）分布规律
 
-- 总记录数：**25,361**
-- 参与统计（fixed+merged 且具备 symptom+root_causes，并排除 Feature Request）：**8,798**
-- 跳过：非 fixed+merged **16,107**；非 bug-related **220**；缺失 symptom **0**；Feature Request **187**；缺失 root_causes **49**
+- 总记录数：**9,254**
+- 参与统计（fixed+merged 且具备 symptom+root_causes，并排除 Feature Request）：**8,754**
+- 跳过：非 fixed+merged **0**；非 bug-related **220**；缺失 symptom **0**；Feature Request **233**；缺失 root_causes **47**
 
 说明：每个 bug 对其 root_causes 做均分（例如 2 个 root cause，则每个记 0.5），保证每个 bug 总权重为 1。
 
 | layer | weighted_bug_share | weighted_bug_sum |
 | --- | --- | --- |
-| Scheduler/Runtime | 0.3991 | 3511 |
-| Operators/Backend | 0.1472 | 1294.6667 |
-| Hardware Adaptation | 0.1348 | 1185.8333 |
-| Config/Entrypoint | 0.0921 | 810.6667 |
-| Tests/Bench | 0.0826 | 726.8333 |
-| Other | 0.0572 | 503.3333 |
-| Build/Release | 0.0393 | 346.1667 |
-| Compiler/Optimization | 0.0276 | 242.5 |
-| Docs | 0.0201 | 177 |
+| Scheduler/Runtime | 0.3978 | 3482 |
+| Operators/Backend | 0.1482 | 1297 |
+| Hardware Adaptation | 0.1351 | 1182.8333 |
+| Config/Entrypoint | 0.0918 | 803.6667 |
+| Tests/Bench | 0.0828 | 724.8333 |
+| Other | 0.0571 | 499.6667 |
+| Build/Release | 0.0395 | 346.1667 |
+| Compiler/Optimization | 0.0275 | 240.8333 |
+| Docs | 0.0202 | 177 |
 
 ## 2) 根因位置与外显表现（symptom）的联系
 
 我们构建了 `层次 × symptom` 的列联表，并计算 Cramer's V 作为整体关联强度（0=无关联，1=强关联）。
-- chi-square：7052.83
-- Cramer's V：**0.317**
+- chi-square：6981.25
+- Cramer's V：**0.316**
 
 ### 2.1 最强的“层次偏好”关联（lift >= 1.25，symptom 样本 >= 50）
 
@@ -42,38 +42,42 @@ lift 定义为 \(\\text{lift}=P(\\text{layer}\\mid \\text{symptom}) / P(\\text{l
 
 | symptom | layer | lift | p_layer_given_symptom | p_layer_base | symptom_bug_count |
 | --- | --- | --- | --- | --- | --- |
-| Security vulnerability | Docs | 6.5091 | 0.131 | 0.0201 | 84 |
-| Build/Compilation Error | Build/Release | 5.4941 | 0.2162 | 0.0393 | 1212 |
-| Security vulnerability | Other | 3.8843 | 0.2222 | 0.0572 | 84 |
-| Build/Compilation Error | Other | 2.9613 | 0.1694 | 0.0572 | 1212 |
-| API/argument parsing Error | Config/Entrypoint | 2.6714 | 0.2461 | 0.0921 | 843 |
-| Hardware/Backend Compatibility Issue | Compiler/Optimization | 2.1207 | 0.0585 | 0.0276 | 690 |
-| Hardware/Backend Compatibility Issue | Hardware Adaptation | 1.8351 | 0.2473 | 0.1348 | 690 |
-| Model Loading Error | Scheduler/Runtime | 1.7127 | 0.6835 | 0.3991 | 486 |
-| Distributed Parallelism/Sharding Bug | Scheduler/Runtime | 1.6125 | 0.6435 | 0.3991 | 583 |
-| Build/Compilation Error | Compiler/Optimization | 1.5267 | 0.0421 | 0.0276 | 1212 |
-| Performance/Memory Issue | Tests/Bench | 1.5177 | 0.1254 | 0.0826 | 868 |
-| Incorrect/Inaccuracy Output | Operators/Backend | 1.396 | 0.2054 | 0.1472 | 2515 |
-| Build/Compilation Error | Docs | 1.3944 | 0.0281 | 0.0201 | 1212 |
-| Runtime Crash | Compiler/Optimization | 1.3901 | 0.0383 | 0.0276 | 1131 |
-| Performance/Memory Issue | Hardware Adaptation | 1.3662 | 0.1841 | 0.1348 | 868 |
-| Hardware/Backend Compatibility Issue | Build/Release | 1.3567 | 0.0534 | 0.0393 | 690 |
-| Security vulnerability | Config/Entrypoint | 1.3351 | 0.123 | 0.0921 | 84 |
-| Hardware/Backend Compatibility Issue | Other | 1.2835 | 0.0734 | 0.0572 | 690 |
+| Maintenance&Infrastructure [docs] | Docs | 23.3819 | 0.4728 | 0.0202 | 153 |
+| Security vulnerability | Docs | 6.4004 | 0.1294 | 0.0202 | 85 |
+| Build/Compilation Error | Build/Release | 6.099 | 0.2412 | 0.0395 | 1143 |
+| Maintenance&Infrastructure | Tests/Bench | 5.2981 | 0.4387 | 0.0828 | 193 |
+| Security vulnerability | Other | 3.6413 | 0.2078 | 0.0571 | 85 |
+| Maintenance&Infrastructure | Other | 3.4343 | 0.196 | 0.0571 | 193 |
+| Build/Compilation Error | Other | 3.2265 | 0.1842 | 0.0571 | 1143 |
+| API/argument parsing Error | Config/Entrypoint | 2.7367 | 0.2512 | 0.0918 | 804 |
+| Hardware/Backend Compatibility Issue | Compiler/Optimization | 2.3958 | 0.0659 | 0.0275 | 751 |
+| Hardware/Backend Compatibility Issue | Hardware Adaptation | 2.145 | 0.2898 | 0.1351 | 751 |
+| Distributed Parallelism/Sharding Bug | Scheduler/Runtime | 1.6927 | 0.6733 | 0.3978 | 504 |
+| Model Loading Error | Scheduler/Runtime | 1.6802 | 0.6683 | 0.3978 | 607 |
+| API/argument parsing Error | Tests/Bench | 1.6023 | 0.1327 | 0.0828 | 804 |
+| Insufficient Information | Tests/Bench | 1.5832 | 0.1311 | 0.0828 | 89 |
+| Build/Compilation Error | Docs | 1.5289 | 0.0309 | 0.0202 | 1143 |
+| Build/Compilation Error | Compiler/Optimization | 1.5053 | 0.0414 | 0.0275 | 1143 |
+| Security vulnerability | Config/Entrypoint | 1.4523 | 0.1333 | 0.0918 | 85 |
+| Incorrect/Inaccuracy Output | Operators/Backend | 1.446 | 0.2142 | 0.1482 | 2501 |
+| Performance/Memory Issue | Tests/Bench | 1.3805 | 0.1143 | 0.0828 | 904 |
+| Runtime Crash | Operators/Backend | 1.359 | 0.2014 | 0.1482 | 764 |
+| Performance/Memory Issue | Hardware Adaptation | 1.3003 | 0.1757 | 0.1351 | 904 |
+| Insufficient Information | Scheduler/Runtime | 1.2853 | 0.5112 | 0.3978 | 89 |
 
 ### 2.2 各层次最常见的 symptom（Top 5）
 
 | layer | layer_weight_sum | top_symptoms |
 | --- | --- | --- |
-| Scheduler/Runtime | 3511 | Incorrect/Inaccuracy Output(1042); Runtime Crash(509); Distributed Parallelism/Sharding Bug(375); Performance/Memory Issue(346); Model Loading Error(332) |
-| Operators/Backend | 1294.6667 | Incorrect/Inaccuracy Output(517); Runtime Crash(206); Build/Compilation Error(195); Performance/Memory Issue(133); API/argument parsing Error(88) |
-| Hardware Adaptation | 1185.8333 | Incorrect/Inaccuracy Output(326); Hardware/Backend Compatibility Issue(171); Runtime Crash(165); Performance/Memory Issue(160); Build/Compilation Error(147) |
-| Config/Entrypoint | 810.6667 | Incorrect/Inaccuracy Output(246); API/argument parsing Error(208); Runtime Crash(100); Performance/Memory Issue(67); Model Loading Error(41) |
-| Tests/Bench | 726.8333 | Incorrect/Inaccuracy Output(178); Performance/Memory Issue(109); API/argument parsing Error(84); Build/Compilation Error(75); Hardware/Backend Compatibility Issue(50) |
-| Other | 503.3333 | Build/Compilation Error(205); Incorrect/Inaccuracy Output(66); Hardware/Backend Compatibility Issue(51); API/argument parsing Error(45); Runtime Crash(43) |
-| Build/Release | 346.1667 | Build/Compilation Error(262); Hardware/Backend Compatibility Issue(37); Incorrect/Inaccuracy Output(16); Runtime Crash(14); Performance/Memory Issue(7) |
-| Compiler/Optimization | 242.5 | Incorrect/Inaccuracy Output(69); Build/Compilation Error(51); Runtime Crash(43); Hardware/Backend Compatibility Issue(40); Performance/Memory Issue(19) |
-| Docs | 177 | Incorrect/Inaccuracy Output(57); Build/Compilation Error(34); API/argument parsing Error(15); Security vulnerability(11); Hardware/Backend Compatibility Issue(8) |
+| Scheduler/Runtime | 3482 | Incorrect/Inaccuracy Output(1066); Model Loading Error(406); Performance/Memory Issue(370); Runtime Crash(353); Distributed Parallelism/Sharding Bug(339) |
+| Operators/Backend | 1297 | Incorrect/Inaccuracy Output(536); Build/Compilation Error(198); Runtime Crash(154); Performance/Memory Issue(146); Hardware/Backend Compatibility Issue(90) |
+| Hardware Adaptation | 1182.8333 | Incorrect/Inaccuracy Output(331); Hardware/Backend Compatibility Issue(218); Performance/Memory Issue(159); Build/Compilation Error(137); Runtime Crash(109) |
+| Config/Entrypoint | 803.6667 | Incorrect/Inaccuracy Output(251); API/argument parsing Error(202); Performance/Memory Issue(72); Runtime Crash(66); Model Loading Error(48) |
+| Tests/Bench | 724.8333 | Incorrect/Inaccuracy Output(156); API/argument parsing Error(107); Performance/Memory Issue(103); Maintenance&Infrastructure(85); Hardware/Backend Compatibility Issue(49) |
+| Other | 499.6667 | Build/Compilation Error(211); Incorrect/Inaccuracy Output(55); API/argument parsing Error(46); Maintenance&Infrastructure(38); Hardware/Backend Compatibility Issue(32) |
+| Build/Release | 346.1667 | Build/Compilation Error(276); Hardware/Backend Compatibility Issue(32); Incorrect/Inaccuracy Output(9); Runtime Crash(9); Performance/Memory Issue(7) |
+| Compiler/Optimization | 240.8333 | Incorrect/Inaccuracy Output(73); Hardware/Backend Compatibility Issue(50); Build/Compilation Error(47); Runtime Crash(23); Performance/Memory Issue(18) |
+| Docs | 177 | Maintenance&Infrastructure [docs](72); Build/Compilation Error(35); Incorrect/Inaccuracy Output(23); API/argument parsing Error(15); Security vulnerability(11) |
 
 ## 3) 解释与脆弱环节（如何使用这些结论）
 

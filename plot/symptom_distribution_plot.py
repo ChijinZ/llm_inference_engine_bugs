@@ -20,6 +20,11 @@ def _get_plt():
     """Lazy import matplotlib to avoid hard dependency at import time."""
     return importlib.import_module("matplotlib.pyplot")
 
+
+def _get_patch_class():
+    """Lazy import Patch for explicit legend handle creation."""
+    return importlib.import_module("matplotlib.patches").Patch
+
 # Static color configuration for symptoms (medium-toned, distinguishable palette)
 SYMPTOM_COLORS = {
     "Incorrect/Inaccuracy Output": "#FF6B6B",        # Medium Red
@@ -207,7 +212,11 @@ def create_single_project_symptom_plot(project_symptom_stats, project_name, outp
     ax.set_aspect('equal')
     ax.axis('off')
 
+    Patch = _get_patch_class()
+    legend_handles = [Patch(facecolor=color, edgecolor="none") for color in colors]
+
     fig.legend(
+        legend_handles,
         labels,
         loc='lower center',
         ncol=2,
@@ -347,9 +356,12 @@ def create_symptom_distribution_plot(project_symptom_stats, output_path="symptom
     # Create a single legend for all subplots with only the main symptoms
     legend_labels = symptoms
     legend_colors = [symptom_color_map[symptom] for symptom in legend_labels]
+    Patch = _get_patch_class()
+    legend_handles = [Patch(facecolor=color, edgecolor='none') for color in legend_colors]
     
     # Add compact legend at the very bottom
-    fig.legend(legend_labels, 
+    fig.legend(legend_handles,
+              legend_labels,
               loc='lower center', 
               ncol=2,  # Reduced from 4 to 2 columns to make it narrower
               bbox_to_anchor=(0.5, 0.0),  # Position at very bottom
